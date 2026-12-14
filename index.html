@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blaugrana Hub — FC Barcelona</title>
+<style>
+:root{--blue:#004d98;--garnet:#a50044;--gold:#edbb00;--bg:#f3f4f8;--text:#101828;--muted:#667085;--danger:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+body.no-scroll{overflow:hidden}
+[hidden]{display:none!important}
+a{color:var(--blue)}
+.site-header{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:linear-gradient(90deg,var(--blue),var(--garnet));color:#fff;position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px}
+.logo{font-weight:800;font-size:1.25rem;color:#fff;text-decoration:none}
+.nav{display:flex;align-items:center;gap:14px}
+.nav a{color:#fff;text-decoration:none}.nav a:hover{color:var(--gold)}
+.user-chip{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;font-size:.9rem}
+.hero{background:linear-gradient(135deg,var(--blue) 50%,var(--garnet));color:#fff;padding:48px 0}
+.hero h1{margin:0 0 12px;font-size:2.4rem;color:var(--gold)}
+.hero-text{max-width:760px;line-height:1.6;opacity:.95}
+.container{max-width:1100px;margin:24px auto;padding:0 16px}
+.hero .container{margin:0 auto}
+.container.narrow{max-width:440px}
+.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:20px}
+.muted{color:var(--muted)}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:.9rem}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:transparent}
+.btn{background:var(--blue);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font:inherit}
+.btn:hover{opacity:.9}.btn:disabled{opacity:.5}
+.btn.block{width:100%;margin-top:16px}
+.btn-outline{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+.btn-outline-light{background:transparent;color:#fff;border:1px solid #fff}
+.btn-danger{background:var(--danger)}
+.btn-sm{padding:5px 10px;font-size:.85rem}
+.row{display:flex;gap:10px;margin-top:16px}
+.controls{display:grid;grid-template-columns:1fr 220px auto;gap:10px;margin-bottom:16px;align-items:center}
+.check{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;white-space:nowrap}
+.check input{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.player-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;border-top:4px solid var(--garnet)}
+.photo{width:100%;height:200px;object-fit:cover;object-position:top;background:#e8edf5}
+.avatar-fallback{width:100%;height:200px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--blue),var(--garnet))}
+.photo.big,.avatar-fallback.big{width:130px;height:130px;border-radius:12px;flex-shrink:0;font-size:2rem}
+.photo.mini,.avatar-fallback.mini{width:48px;height:48px;border-radius:50%;flex-shrink:0;font-size:1rem}
+.player-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.player-body h3{margin:0;font-size:1.05rem}
+.player-body p{margin:0}
+.num{color:var(--garnet)}
+.badge{align-self:flex-start;background:#e6eefb;color:var(--blue);font-size:.75rem;padding:3px 8px;border-radius:99px;font-weight:600}
+.card-actions{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.btn-heart{background:none;border:0;font-size:1.5rem;cursor:pointer}
+.message{padding:10px 14px;border-radius:8px;margin:12px 0}
+.message.error{background:#fee4e2;color:#912018}
+.message.warning{background:#fef0c7;color:#7a2e0e}
+.message.success{background:#d1fadf;color:#05603a}
+.loader{display:flex;flex-direction:column;align-items:center;padding:20px;color:var(--muted)}
+.loader.light{color:#fff;padding:8px;align-items:flex-start}
+.spinner{width:38px;height:38px;border:4px solid #e4e7ec;border-top-color:var(--garnet);border-radius:50%;animation:spin 1s linear infinite}
+.loader.light .spinner{border-color:rgba(255,255,255,.3);border-top-color:var(--gold)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:620px;max-height:90vh;overflow:auto;position:relative}
+.modal-close{position:absolute;top:8px;right:14px;background:none;border:0;font-size:2rem;cursor:pointer;color:var(--muted)}
+.detail-head{display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.detail-head h2{margin:6px 0}
+.wiki-box{background:#f2f6fc;border-left:4px solid var(--blue);padding:12px 16px;border-radius:8px;margin-top:12px}
+.wiki-box h4{margin:0 0 6px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{flex:1;padding:10px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;cursor:pointer;color:var(--muted)}
+.tab.active{border-color:var(--garnet);color:var(--garnet);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.stat{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:4px}
+.stat strong{font-size:2rem;color:var(--blue)}
+.stat.wide{grid-column:1/-1}
+.bar-row{display:grid;grid-template-columns:130px 1fr 30px;gap:10px;align-items:center;margin:6px 0}
+.bar{background:#e4e7ec;border-radius:99px;height:12px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--garnet))}
+.mini-card{display:flex;align-items:center;gap:12px;background:#f9fafb;border-radius:10px;padding:10px}
+.mini-card>div:nth-child(2){flex:1}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e4e7ec}
+.actions{display:flex;gap:6px}
+@media(max-width:700px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.hero h1{font-size:1.8rem}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#home">🔵🔴 Blaugrana Hub</a>
+  <nav id="nav" class="nav"></nav>
+</header>
+
+<!-- ============ მთავარი ============ -->
+<div id="view-home" hidden>
+  <section class="hero">
+    <div class="container">
+      <h1>Més que un club</h1>
+      <div id="club-loader" class="loader light" hidden><div class="spinner"></div></div>
+      <p id="club-info" class="hero-text">FC Barcelona — ფანების საიტი.</p>
+    </div>
+  </section>
+  <main class="container">
+    <h2>ფეხბურთელები</h2>
+    <section class="controls">
+      <input id="search" type="search" placeholder="ძებნა სახელით ან ეროვნებით...">
+      <select id="group"><option value="all">ყველა პოზიცია</option></select>
+      <label class="check"><input id="only-fav" type="checkbox"> მხოლოდ რჩეულები (<span id="fav-count">0</span>)</label>
+    </section>
+    <div id="loader" class="loader" hidden><div class="spinner"></div><p>ფეხბურთელები იტვირთება...</p></div>
+    <div id="error" class="message warning" hidden></div>
+    <p id="result-info" class="muted"></p>
+    <section id="players" class="grid"></section>
+  </main>
+</div>
+
+<!-- ============ შესვლა / რეგისტრაცია ============ -->
+<main id="view-login" class="container narrow" hidden>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="login">შესვლა</button>
+      <button class="tab" data-tab="register">რეგისტრაცია</button>
+    </div>
+    <form id="login-form" novalidate>
+      <label for="login-username">მომხმარებლის სახელი</label>
+      <input id="login-username" type="text" autocomplete="username">
+      <label for="login-password">პაროლი</label>
+      <input id="login-password" type="password" autocomplete="current-password">
+      <button class="btn block" type="submit">შესვლა</button>
+    </form>
+    <form id="register-form" novalidate hidden>
+      <label for="reg-username">მომხმარებლის სახელი (მინ. 3 სიმბოლო)</label>
+      <input id="reg-username" type="text" autocomplete="username">
+      <label for="reg-password">პაროლი (მინ. 6 სიმბოლო)</label>
+      <input id="reg-password" type="password" autocomplete="new-password">
+      <label for="reg-confirm">გაიმეორეთ პაროლი</label>
+      <input id="reg-confirm" type="password" autocomplete="new-password">
+      <button class="btn block" type="submit">რეგისტრაცია</button>
+    </form>
+    <div id="auth-message" class="message" hidden></div>
+    <div id="auth-loader" class="loader" hidden><div class="spinner"></div></div>
+  </div>
+</main>
+
+<!-- ============ დაცული პანელი ============ -->
+<main id="view-dashboard" class="container" hidden>
+  <h1 id="welcome">პანელი</h1>
+  <div id="dash-loader" class="loader" hidden><div class="spinner"></div><p>იტვირთება...</p></div>
+  <div id="dash-error" class="message warning" hidden></div>
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <h2>❤️ ჩემი რჩეულები</h2>
+    <div id="favorites" class="grid small"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="form-title">საკუთარი ფეხბურთელის დამატება</h2>
+    <p class="muted">დაამატე შენი "Dream Team"-ის ფეხბურთელი — გამოჩნდება მთავარ გვერდზეც.</p>
+    <form id="player-form" novalidate>
+      <input type="hidden" id="player-id">
+      <div class="form-grid">
+        <div><label for="name">სახელი *</label><input id="name" type="text"></div>
+        <div><label for="position">პოზიცია *</label><select id="position"></select></div>
+        <div><label for="number">ნომერი (1–99)</label><input id="number" type="number" min="1" max="99"></div>
+        <div><label for="nationality">ეროვნება</label><input id="nationality" type="text"></div>
+      </div>
+      <label for="photo">ფოტოს ბმული (არასავალდებულო)</label>
+      <input id="photo" type="url" placeholder="https://...">
+      <label for="description">აღწერა</label>
+      <textarea id="description" rows="3"></textarea>
+      <div id="form-message" class="message" hidden></div>
+      <div class="row">
+        <button id="submit-btn" class="btn" type="submit">დამატება</button>
+        <button id="cancel-btn" class="btn btn-outline" type="button" hidden>გაუქმება</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>ჩემი ფეხბურთელები</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>სახელი</th><th>პოზიცია</th><th>№</th><th>ეროვნება</th><th>მოქმედება</th></tr></thead>
+        <tbody id="players-table"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ============ ფეხბურთელის მოდალი ============ -->
+<div id="player-modal" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" data-action="close-modal" aria-label="დახურვა">×</button>
+    <div id="player-detail"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* =====================================================
+   1. STORAGE — LocalStorage
+   ===================================================== */
+const KEYS = {
+  users: 'blaugrana_users',
+  session: 'blaugrana_session',
+  favorites: 'blaugrana_favorites',
+  players: 'blaugrana_custom_players',
+};
+
+const loadData = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+const saveData = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+const removeData = (key) => localStorage.removeItem(key);
+
+/* =====================================================
+   2. MODELS — ES6 კლასები (OOP)
+   ===================================================== */
+const GROUPS = ['მეკარე', 'მცველი', 'ნახევარმცველი', 'თავდამსხმელი'];
+
+// API-ს ინგლისური პოზიციები -> ქართული ჯგუფები
+const groupPosition = (position = '') => {
+  if (GROUPS.includes(position)) return position;
+  const p = position.toLowerCase();
+  if (p.includes('keeper')) return GROUPS[0];
+  if (p.includes('mid')) return GROUPS[2];
+  if (p.includes('back') || p.includes('defen')) return GROUPS[1];
+  if (['forward', 'wing', 'strik', 'attack'].some((k) => p.includes(k))) return GROUPS[3];
+  return 'სხვა';
+};
+
+class User {
+  constructor({ id, username, token = '', expiresAt = 0 }) {
+    this.id = id;
+    this.username = username;
+    this.token = token;
+    this.expiresAt = expiresAt;
+  }
+}
+
+class Player {
+  constructor({ id, name, position = '', number = '', nationality = '', photo = '', description = '', born = '', custom = false }) {
+    this.id = String(id);
+    this.name = name;
+    this.position = position;
+    this.group = groupPosition(position);
+    this.number = number;
+    this.nationality = nationality;
+    this.photo = photo;
+    this.description = description;
+    this.born = born;
+    this.custom = custom;
+  }
+  get initials() {
+    return this.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+  }
+  get shortDescription() {
+    return this.description.length > 450 ? `${this.description.slice(0, 450)}...` : this.description;
+  }
+  // TheSportsDB ობიექტი -> Player
+  static fromApi(raw) {
+    return new Player({
+      id: `api-${raw.idPlayer}`,
+      name: raw.strPlayer,
+      position: raw.strPosition || '',
+      number: raw.strNumber || '',
+      nationality: raw.strNationality || '',
+      photo: raw.strCutout || raw.strThumb || '',
+      description: raw.strDescriptionEN || '',
+      born: raw.dateBorn || '',
+    });
+  }
+}
+
+class FavoritesManager {
+  constructor() { this.ids = loadData(KEYS.favorites, []); }
+  has(id) { return this.ids.includes(id); }
+  toggle(id) {
+    this.ids = this.has(id) ? this.ids.filter((x) => x !== id) : [...this.ids, id];
+    saveData(KEYS.favorites, this.ids);
+    return this.has(id);
+  }
+  get count() { return this.ids.length; }
+}
+
+// სრული CRUD — ცვლილებები სინქრონულად ინახება LocalStorage-ში
+class PlayerRepository {
+  constructor(key = KEYS.players) {
+    this.key = key;
+    this.items = loadData(key, []).map((p) => new Player({ ...p, custom: true }));
+  }
+  persist() { saveData(this.key, this.items); }
+  getById(id) { return this.items.find((p) => p.id === id); }
+  create(data) {
+    const player = new Player({ ...data, id: `custom-${Date.now()}`, custom: true });
+    this.items.push(player);
+    this.persist();
+    return player;
+  }
+  update(id, data) {
+    const index = this.items.findIndex((p) => p.id === id);
+    if (index === -1) return null;
+    this.items[index] = new Player({ ...this.items[index], ...data, id, custom: true });
+    this.persist();
+    return this.items[index];
+  }
+  remove(id) {
+    this.items = this.items.filter((p) => p.id !== id);
+    this.persist();
+  }
+}
+
+const favorites = new FavoritesManager();
+const repo = new PlayerRepository();
+
+/* =====================================================
+   3. API — Fetch (async/await) + სარეზერვო მონაცემები
+   ===================================================== */
+const SPORTS_DB = 'https://www.thesportsdb.com/api/v1/json/3';
+const WIKI = 'https://en.wikipedia.org/api/rest_v1/page/summary';
+
+const FALLBACK_PLAYERS = [
+  { name: 'Marc-André ter Stegen', position: 'Goalkeeper', nationality: 'Germany' },
+  { name: 'Ronald Araújo', position: 'Centre-Back', nationality: 'Uruguay' },
+  { name: 'Jules Koundé', position: 'Right-Back', nationality: 'France' },
+  { name: 'Pau Cubarsí', position: 'Centre-Back', nationality: 'Spain' },
+  { name: 'Alejandro Balde', position: 'Left-Back', nationality: 'Spain' },
+  { name: 'Pedri', position: 'Central Midfield', nationality: 'Spain' },
+  { name: 'Frenkie de Jong', position: 'Central Midfield', nationality: 'Netherlands' },
+  { name: 'Gavi', position: 'Central Midfield', nationality: 'Spain' },
+  { name: 'Dani Olmo', position: 'Attacking Midfield', nationality: 'Spain' },
+  { name: 'Lamine Yamal', position: 'Right Winger', nationality: 'Spain' },
+  { name: 'Raphinha', position: 'Left Winger', nationality: 'Brazil' },
+  { name: 'Robert Lewandowski', position: 'Centre-Forward', nationality: 'Poland' },
+].map((p, i) => ({ ...p, id: `fallback-${i + 1}` }));
+
+const request = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`სერვერის შეცდომა (${response.status})`);
+  return response.json();
+};
+
+// API #1: ბარსელონას ფეხბურთელები
+const fetchBarcaPlayers = async () => {
+  const data = await request(`${SPORTS_DB}/searchplayers.php?t=Barcelona`);
+  const players = (data.player || []).filter((p) => (p.strTeam || '').includes('Barcelona'));
+  if (players.length === 0) throw new Error('ფეხბურთელები ვერ მოიძებნა');
+  return players;
+};
+
+// API #2: Wikipedia — დამოკიდებულია პირველი API-დან მიღებულ სახელზე
+const fetchWikiSummary = (title) =>
+  request(`${WIKI}/${encodeURIComponent(title.trim().replaceAll(' ', '_'))}`);
+
+const fetchClubInfo = () => fetchWikiSummary('FC Barcelona');
+
+// API + სარეზერვო + ჩემი დამატებულები
+const loadSquad = async () => {
+  try {
+    const raw = await fetchBarcaPlayers();
+    // map() — API ობიექტები -> Player ეგზემპლარები
+    return { players: [...repo.items, ...raw.map(Player.fromApi)], usedFallback: false, error: '' };
+  } catch (error) {
+    return {
+      players: [...repo.items, ...FALLBACK_PLAYERS.map((p) => new Player(p))],
+      usedFallback: true,
+      error: error.message,
+    };
+  }
+};
+
+/* =====================================================
+   4. AUTH — რეგისტრაცია/ავტორიზაციის სიმულაცია + სესია
+   ===================================================== */
+const SESSION_MS = 60 * 60 * 1000; // 1 საათი
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+class AuthService {
+  static startSession(user) {
+    const session = {
+      id: user.id,
+      username: user.username,
+      token: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      expiresAt: Date.now() + SESSION_MS,
+    };
+    saveData(KEYS.session, session);
+    return new User(session);
+  }
+  static async register(username, password) {
+    await delay(500);
+    const users = loadData(KEYS.users, []);
+    if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+      throw new Error('ასეთი მომხმარებელი უკვე არსებობს');
+    }
+    const user = { id: Date.now(), username, password };
+    saveData(KEYS.users, [...users, user]);
+    return AuthService.startSession(user);
+  }
+  static async login(username, password) {
+    await delay(500);
+    const users = loadData(KEYS.users, []);
+    const user = users.find((u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+    if (!user) throw new Error('არასწორი მომხმარებელი ან პაროლი');
+    return AuthService.startSession(user);
+  }
+  static current() {
+    const session = loadData(KEYS.session, null);
+    if (!session) return null;
+    if (Date.now() > session.expiresAt) {
+      removeData(KEYS.session);
+      return null;
+    }
+    return new User(session);
+  }
+  static logout() {
+    removeData(KEYS.session);
+    window.location.hash = '#login';
+  }
+}
+
+/* =====================================================
+   5. UI — DOM-ის მანიპულაცია და რენდერი
+   ===================================================== */
+const $ = (id) => document.getElementById(id);
+
+const escapeHtml = (text) =>
+  String(text ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+const showLoader = (el) => { el.hidden = false; };
+const hideLoader = (el) => { el.hidden = true; };
+
+const setMessage = (el, text, type = 'error') => {
+  el.textContent = text;
+  el.className = `message ${type}`;
+  el.hidden = !text;
+};
+
+const openModal = () => { $('player-modal').hidden = false; document.body.classList.add('no-scroll'); };
+const closeModal = () => { $('player-modal').hidden = true; document.body.classList.remove('no-scroll'); };
+
+const renderNav = (user) => {
+  $('nav').innerHTML = user
+    ? `<a href="#home">მთავარი</a>
+       <a href="#dashboard">პანელი</a>
+       <span class="user-chip">👤 ${escapeHtml(user.username)}</span>
+       <button id="logout" class="btn btn-outline-light">გამოსვლა</button>`
+    : `<a href="#home">მთავარი</a><a href="#login">შესვლა</a>`;
+};
+
+// სურათის გაუმართაობისას ინიციალებით ჩანაცვლება
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img.tagName === 'IMG' && img.dataset.initials) {
+    const div = document.createElement('div');
+    div.className = img.className.replace('photo', 'avatar-fallback');
+    div.textContent = img.dataset.initials;
+    img.replaceWith(div);
+  }
+}, true);
+
+const photoHtml = (p, cls = 'photo') =>
+  p.photo
+    ? `<img class="${cls}" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" data-initials="${escapeHtml(p.initials)}" loading="lazy">`
+    : `<div class="${cls.replace('photo', 'avatar-fallback')}">${escapeHtml(p.initials)}</div>`;
+
+const renderGroupOptions = (groups) => {
+  $('group').innerHTML =
+    `<option value="all">ყველა პოზიცია</option>` +
+    groups.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+};
+
+const playerCard = (p) => {
+  const isFav = favorites.has(p.id);
+  return `
+  <article class="player-card">
+    ${photoHtml(p)}
+    <div class="player-body">
+      <span class="badge">${escapeHtml(p.group)}${p.custom ? ' · ჩემი' : ''}</span>
+      <h3>${p.number ? `<span class="num">#${escapeHtml(p.number)}</span> ` : ''}${escapeHtml(p.name)}</h3>
+      <p class="muted">${escapeHtml(p.nationality || '—')}</p>
+      <div class="card-actions">
+        <button class="btn btn-sm" data-action="details" data-id="${escapeHtml(p.id)}">დეტალები</button>
+        <button class="btn-heart" data-action="fav" data-id="${escapeHtml(p.id)}" aria-label="რჩეულებში დამატება">${isFav ? '❤️' : '🤍'}</button>
+      </div>
+    </div>
+  </article>`;
+};
+
+// map() — მონაცემები -> HTML ბარათები
+const renderPlayers = (players) => {
+  $('players').innerHTML = players.length
+    ? players.map(playerCard).join('')
+    : `<p class="muted">ფეხბურთელი ვერ მოიძებნა.</p>`;
+};
+
+const renderPlayerModal = (p) => {
+  $('player-detail').innerHTML = `
+    <div class="detail-head">
+      ${photoHtml(p, 'photo big')}
+      <div>
+        <span class="badge">${escapeHtml(p.position || p.group)}</span>
+        <h2>${p.number ? `#${escapeHtml(p.number)} ` : ''}${escapeHtml(p.name)}</h2>
+        <p class="muted">${escapeHtml(p.nationality || '—')}${p.born ? ` · დაბადება: ${escapeHtml(p.born)}` : ''}</p>
+        <button class="btn btn-sm" data-action="fav" data-id="${escapeHtml(p.id)}">${favorites.has(p.id) ? '❤️ რჩეულებშია' : '🤍 რჩეულებში დამატება'}</button>
+      </div>
+    </div>
+    ${p.description ? `<p>${escapeHtml(p.shortDescription)}</p>` : ''}
+    <div id="wiki-box" class="wiki-box"></div>`;
+};
+
+const renderWikiLoading = (box) => {
+  box.innerHTML = `<div class="loader"><div class="spinner"></div><p>Wikipedia-დან იტვირთება...</p></div>`;
+};
+const renderWiki = (box, wiki) => {
+  const link = wiki.content_urls?.desktop?.page;
+  box.innerHTML = `
+    <h4>📖 Wikipedia</h4>
+    <p>${escapeHtml(wiki.extract || 'აღწერა არ მოიძებნა.')}</p>
+    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener">სრულად Wikipedia-ზე →</a>` : ''}`;
+};
+const renderWikiMessage = (box, text) => { box.innerHTML = `<p class="muted">${escapeHtml(text)}</p>`; };
+
+const renderStats = ({ total, favs, custom, byGroup }) => {
+  const max = Math.max(1, ...Object.values(byGroup));
+  const bars = Object.entries(byGroup)
+    .map(([group, count]) => `
+      <div class="bar-row"><span>${escapeHtml(group)}</span>
+        <div class="bar"><div class="bar-fill" style="width:${(count / max) * 100}%"></div></div>
+        <strong>${count}</strong></div>`)
+    .join('');
+  $('stats').innerHTML = `
+    <div class="stat"><strong>${total}</strong><span>ფეხბურთელი სულ</span></div>
+    <div class="stat"><strong>${favs}</strong><span>რჩეული</span></div>
+    <div class="stat"><strong>${custom}</strong><span>ჩემი დამატებული</span></div>
+    <div class="stat wide"><h4>პოზიციების მიხედვით</h4>${bars}</div>`;
+};
+
+const renderFavorites = (players) => {
+  $('favorites').innerHTML = players.length
+    ? players.map((p) => `
+      <div class="mini-card">
+        ${photoHtml(p, 'photo mini')}
+        <div><strong>${escapeHtml(p.name)}</strong><br><span class="muted">${escapeHtml(p.group)}</span></div>
+        <button class="btn btn-sm btn-danger" data-action="unfav" data-id="${escapeHtml(p.id)}">✕</button>
+      </div>`).join('')
+    : `<p class="muted">რჩეულები ჯერ არ გაქვს. მთავარ გვერდზე დააჭირე 🤍-ს.</p>`;
+};
+
+const renderPlayerTable = (players) => {
+  $('players-table').innerHTML = players.length
+    ? players.map((p) => `
+      <tr>
+        <td>${escapeHtml(p.name)}</td>
+        <td>${escapeHtml(p.group)}</td>
+        <td>${escapeHtml(p.number || '—')}</td>
+        <td>${escapeHtml(p.nationality || '—')}</td>
+        <td class="actions">
+          <button class="btn btn-sm" data-action="edit" data-id="${escapeHtml(p.id)}">რედაქტირება</button>
+          <button class="btn btn-sm btn-danger" data-action="delete" data-id="${escapeHtml(p.id)}">წაშლა</button>
+        </td>
+      </tr>`).join('')
+    : `<tr><td colspan="5" class="muted">ჯერ არცერთი ფეხბურთელი არ დაგიმატებია.</td></tr>`;
+};
+
+/* =====================================================
+   6. მთავარი გვერდი — ლოგიკა
+   ===================================================== */
+const home = { players: [], group: 'all', search: '', onlyFav: false, openId: null, loaded: false };
+
+// filter() — პოზიცია + ძებნა + რჩეულები
+const getVisible = () => {
+  const query = home.search.trim().toLowerCase();
+  return home.players.filter(
+    (p) =>
+      (home.group === 'all' || p.group === home.group) &&
+      (!home.onlyFav || favorites.has(p.id)) &&
+      `${p.name} ${p.nationality}`.toLowerCase().includes(query)
+  );
+};
+
+const refreshHome = () => {
+  const visible = getVisible();
+  renderPlayers(visible);
+  $('result-info').textContent = `ნაპოვნია: ${visible.length} ფეხბურთელი`;
+  $('fav-count').textContent = favorites.count;
+};
+
+// დამოკიდებული ასინქრონული ლოგიკა: ფეხბურთელის სახელით ვეძებთ Wikipedia-ში
+const openPlayer = async (id) => {
+  const player = home.players.find((p) => p.id === id);
+  if (!player) return;
+  home.openId = id;
+  renderPlayerModal(player);
+  openModal();
+
+  const box = $('wiki-box');
+  if (player.custom) {
+    renderWikiMessage(box, 'ეს ფეხბურთელი შენ დაამატე შენს პანელში 💙❤️');
+    return;
+  }
+  renderWikiLoading(box);
+  try {
+    const wiki = await fetchWikiSummary(player.name);
+    if (home.openId === id) renderWiki(box, wiki);
+  } catch {
+    if (home.openId === id) renderWikiMessage(box, 'Wikipedia-ზე ინფორმაცია ვერ მოიძებნა.');
+  }
+};
+
+const closePlayer = () => {
+  home.openId = null;
+  closeModal();
+};
+
+const toggleFavorite = (id) => {
+  favorites.toggle(id);
+  refreshHome();
+  if (home.openId === id) openPlayer(id);
+  if (!$('view-dashboard').hidden) refreshDashboard();
+};
+
+const loadClub = async () => {
+  showLoader($('club-loader'));
+  try {
+    const club = await fetchClubInfo();
+    $('club-info').textContent = club.extract.split('. ').slice(0, 2).join('. ') + '.';
+  } catch {
+    /* ტექსტი უკვე წერია HTML-ში */
+  } finally {
+    hideLoader($('club-loader'));
+  }
+};
+
+async function loadHome() {
+  if (home.loaded) { refreshHome(); return; }
+  setMessage($('error'), '');
+  showLoader($('loader'));
+  try {
+    // ორი დამოუკიდებელი მოთხოვნა პარალელურად
+    const [squad] = await Promise.all([loadSquad(), loadClub()]);
+    home.players = squad.players;
+    home.loaded = true;
+    renderGroupOptions([...new Set(home.players.map((p) => p.group))]);
+    if (squad.usedFallback) {
+      setMessage($('error'), `API-დან ჩატვირთვა ვერ მოხერხდა (${squad.error}). ნაჩვენებია ნიმუშის მონაცემები.`, 'warning');
+      $('error').insertAdjacentHTML('beforeend', ' <button class="btn btn-sm" data-action="retry">თავიდან ცდა</button>');
+    }
+    refreshHome();
+  } catch (error) {
+    setMessage($('error'), `შეცდომა: ${error.message}`);
+  } finally {
+    hideLoader($('loader'));
+  }
+}
+
+$('search').addEventListener('input', (e) => { home.search = e.target.value; refreshHome(); });
+$('group').addEventListener('change', (e) => { home.group = e.target.value; refreshHome(); });
+$('only-fav').addEventListener('change', (e) => { home.onlyFav = e.target.checked; refreshHome(); });
+
+/* =====================================================
+   7. შესვლა / რეგისტრაცია — ლოგიკა
+   ===================================================== */
+const authForms = { login: $('login-form'), register: $('register-form') };
+
+const switchTab = (name) => {
+  Object.entries(authForms).forEach(([key, form]) => { form.hidden = key !== name; });
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+  setMessage($('auth-message'), '');
+};
+
+const validateLogin = (username, password) => {
+  if (!username) return 'შეიყვანეთ მომხმარებლის სახელი';
+  if (!password) return 'შეიყვანეთ პაროლი';
+  return '';
+};
+
+const validateRegister = (username, password, confirm) => {
+  if (username.length < 3) return 'სახელი მინიმუმ 3 სიმბოლო უნდა იყოს';
+  if (password.length < 6) return 'პაროლი მინიმუმ 6 სიმბოლო უნდა იყოს';
+  if (password !== confirm) return 'პაროლები არ ემთხვევა';
+  return '';
+};
+
+// ერთი ფუნქცია ორივე ფორმისთვის
+const handleAuth = async (validationError, action) => {
+  if (validationError) { setMessage($('auth-message'), validationError); return; }
+  setMessage($('auth-message'), '');
+  showLoader($('auth-loader'));
+  try {
+    await action();
+    authForms.login.reset();
+    authForms.register.reset();
+    window.location.hash = '#dashboard';
+  } catch (error) {
+    setMessage($('auth-message'), error.message);
+  } finally {
+    hideLoader($('auth-loader'));
+  }
+};
+
+authForms.login.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const username = $('login-username').value.trim();
+  const password = $('login-password').value;
+  handleAuth(validateLogin(username, password), () => AuthService.login(username, password));
+});
+
+authForms.register.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const username = $('reg-username').value.trim();
+  const password = $('reg-password').value;
+  const confirm = $('reg-confirm').value;
+  handleAuth(validateRegister(username, password, confirm), () => AuthService.register(username, password));
+});
+
+
+let dashSquad = [];
+
+// reduce() — პოზიციების დათვლა
+const countByGroup = (players) =>
+  players.reduce((acc, p) => ({ ...acc, [p.group]: (acc[p.group] || 0) + 1 }), {});
+
+function refreshDashboard() {
+  const all = [...repo.items, ...dashSquad.filter((p) => !p.custom)];
+  renderStats({ total: all.length, favs: favorites.count, custom: repo.items.length, byGroup: countByGroup(all) });
+  renderFavorites(all.filter((p) => favorites.has(p.id)));
+  renderPlayerTable(repo.items);
+}
+
+const resetForm = () => {
+  $('player-form').reset();
+  $('player-id').value = '';
+  $('form-title').textContent = 'საკუთარი ფეხბურთელის დამატება';
+  $('submit-btn').textContent = 'დამატება';
+  $('cancel-btn').hidden = true;
+};
+
+const readForm = () => ({
+  name: $('name').value.trim(),
+  position: $('position').value,
+  number: $('number').value.trim(),
+  nationality: $('nationality').value.trim(),
+  photo: $('photo').value.trim(),
+  description: $('description').value.trim(),
+});
+
+const validatePlayer = ({ name, position, number }) => {
+  if (!name) return 'სახელი სავალდებულოა';
+  if (!position) return 'აირჩიეთ პოზიცია';
+  if (number !== '' && (Number(number) < 1 || Number(number) > 99)) return 'ნომერი უნდა იყოს 1-დან 99-მდე';
+  return '';
+};
+
+const fillForm = (p) => {
+  $('player-id').value = p.id;
+  $('name').value = p.name;
+  $('position').value = p.group;
+  $('number').value = p.number;
+  $('nationality').value = p.nationality;
+  $('photo').value = p.photo;
+  $('description').value = p.description;
+  $('form-title').textContent = 'ფეხბურთელის რედაქტირება';
+  $('submit-btn').textContent = 'განახლება';
+  $('cancel-btn').hidden = false;
+  $('player-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+// Create / Update
+$('player-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = readForm();
+  const error = validatePlayer(data);
+  if (error) { setMessage($('form-message'), error); return; }
+
+  const id = $('player-id').value;
+  if (id) {
+    repo.update(id, data);
+    setMessage($('form-message'), 'ფეხბურთელი განახლდა ✔', 'success');
+  } else {
+    repo.create(data);
+    setMessage($('form-message'), 'ფეხბურთელი დაემატა ✔', 'success');
+  }
+  home.loaded = false; // 
+  resetForm();
+  refreshDashboard();
+});
+
+$('cancel-btn').addEventListener('click', () => { resetForm(); setMessage($('form-message'), ''); });
+
+const startEdit = (id) => {
+  const player = repo.getById(id);
+  if (player) fillForm(player);
+};
+
+const deletePlayer = (id) => {
+  repo.remove(id);
+  if (favorites.has(id)) favorites.toggle(id);
+  home.loaded = false;
+  refreshDashboard();
+  setMessage($('form-message'), 'ფეხბურთელი წაიშალა', 'success');
+};
+
+const removeFavorite = (id) => {
+  favorites.toggle(id);
+  refreshDashboard();
+};
+
+async function loadDashboard(user) {
+  $('welcome').textContent = `გამარჯობა, ${user.username}! 👋`;
+  $('position').innerHTML =
+    `<option value="">აირჩიეთ...</option>` + GROUPS.map((g) => `<option value="${g}">${g}</option>`).join('');
+  setMessage($('dash-error'), '');
+  showLoader($('dash-loader'));
+  try {
+    const result = await loadSquad();
+    dashSquad = result.players;
+    if (result.usedFallback) {
+      setMessage($('dash-error'), `API ვერ ჩაიტვირთა (${result.error}) — სტატისტიკა ნიმუშის მონაცემებზეა.`, 'warning');
+    }
+  } catch (error) {
+    setMessage($('dash-error'), `შეცდომა: ${error.message}`);
+  } finally {
+    hideLoader($('dash-loader'));
+    refreshDashboard();
+  }
+}
+
+
+const actions = {
+  details: openPlayer,
+  fav: toggleFavorite,
+  'close-modal': closePlayer,
+  retry: () => { home.loaded = false; loadHome(); },
+  unfav: removeFavorite,
+  edit: startEdit,
+  delete: deletePlayer,
+};
+
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'logout') { AuthService.logout(); return; }
+
+  const tab = e.target.closest('.tab');
+  if (tab) { switchTab(tab.dataset.tab); return; }
+
+  const btn = e.target.closest('[data-action]');
+  if (btn) {
+    actions[btn.dataset.action]?.(btn.dataset.id);
+    return;
+  }
+  if (e.target === $('player-modal')) closePlayer();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('player-modal').hidden) closePlayer();
+});
+
+
+const VIEWS = ['home', 'login', 'dashboard'];
+
+const route = () => {
+  const name = window.location.hash.replace('#', '') || 'home';
+  const user = AuthService.current();
+  renderNav(user);
+  closePlayer();
+
+  
+  if (name === 'dashboard' && !user) { window.location.hash = '#login'; return; }
+  if (name === 'login' && user) { window.location.hash = '#dashboard'; return; }
+
+  const view = VIEWS.includes(name) ? name : 'home';
+  VIEWS.forEach((v) => { $(`view-${v}`).hidden = v !== view; });
+
+  if (view === 'home') loadHome();
+  if (view === 'dashboard') loadDashboard(user);
+};
+
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
